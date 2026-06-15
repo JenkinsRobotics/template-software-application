@@ -1,0 +1,33 @@
+# CI for a Jaeger-format app: lint + the conformance suite + the app
+# smoke test. The tests run headless (no display needed) — they boot the
+# core with event_loop "none", so PySide6 is not required on the runner.
+
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        python: ["3.11", "3.12"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Install (chassis + zmq + dev; gui not needed headless)
+        run: pip install -e ".[dev,zmq]"
+
+      - name: Lint
+        run: ruff check .
+
+      - name: Tests (conformance + smoke)
+        run: pytest tests/ -q

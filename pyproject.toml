@@ -1,0 +1,28 @@
+# Your app's environment manifest — copied with the template, owned by
+# your app (the format's copy model: every app is its own codebase and
+# declares its own deps; this file is that declaration).
+#
+# The wheel is intentionally empty: `import app` must resolve to YOUR
+# app/ chassis copy, never to site-packages. This file exists so
+# `pip install -e ".[dev,zmq,gui]"` builds your venv in one command.
+
+[project]
+name = "my-app"                # ← rename with [app] name in jaeger.toml
+version = "0.1.0"
+description = "A Jaeger-format app"
+requires-python = ">=3.11"     # chassis uses stdlib tomllib (3.11+)
+dependencies = [
+  "pyyaml>=6.0",               # the chassis's only hard runtime dep
+]
+
+[project.optional-dependencies]
+zmq = ["pyzmq>=25"]            # needed: [bus] backend = "zmq" (device subprocess)
+gui = ["pyside6>=6.5"]         # needed: ui = "pyside6" (the windows + tray)
+dev = ["pytest>=7", "ruff>=0.4"]
+
+[build-system]
+requires = ["hatchling>=1.19"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+bypass-selection = true        # empty wheel on purpose — see header

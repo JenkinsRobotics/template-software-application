@@ -1,0 +1,42 @@
+# Publish the static landing page in site/ to GitHub Pages.
+# Deploys from a FOLDER on the main branch (no orphan gh-pages branch).
+#
+# One-time setup: repo Settings -> Pages -> Build and deployment ->
+# Source -> "GitHub Actions". After that, every push that touches site/
+# redeploys automatically; the live URL appears in the run summary.
+
+name: pages
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - 'site/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+# Least-privilege token scopes required by the Pages deploy action.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deploy at a time; let an in-flight run finish (don't cancel).
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4

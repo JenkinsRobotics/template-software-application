@@ -1,0 +1,51 @@
+# my-app — the app manifest (format 0.1).
+# Structure lives here; behavior knobs live in config.yaml.
+#
+# Rename `name` (and the matching name in pyproject.toml) for your app.
+# This template ships a complete, runnable app: one thread node, one
+# subprocess node, a main window, and a tray. Delete what you don't need.
+
+[app]
+name = "my-app"
+version = "0.1.0"
+requires_framework = ">=0.1"
+mode = "fused"
+event_loop = "qt"
+ui = "pyside6"
+single_instance = true
+shell_quits_core = true        # closing the main window quits everything
+config = "config.yaml"
+
+[bus]
+backend = "zmq"                # required: the device node is a subprocess
+xsub = "tcp://127.0.0.1:7781"
+xpub = "tcp://127.0.0.1:7782"
+
+# ── nodes: ROS 2-inspired tree — nodes/<category>/<node> ──────────
+
+[[node]]
+id = "worker"
+tier = 3
+backend = "thread"
+factory = "nodes.software.worker:make_node"
+restart = "on_failure"
+config_key = "worker"
+
+[[node]]
+id = "device"
+tier = 3
+backend = "subprocess"         # crash-isolated, restarted on failure
+module = "nodes.hardware.device_sim"
+restart = "on_failure"
+config_key = "device"
+
+# ── surfaces: ONE shell process, windows are objects inside it ─────
+
+[[surface]]
+id = "main_window"
+main = true
+factory = "surfaces.main_window:make_surface"
+
+[[surface]]
+id = "tray"
+factory = "surfaces.tray:make_surface"

@@ -1,0 +1,10 @@
+# my-app — behavior knobs (structure lives in jaeger.toml).
+# Each top-level key matches a node's `config_key`.
+
+worker:
+  rate_hz: 10        # publish rate for the reading
+  period_s: 4.0      # one full sine sweep
+
+device:
+  max_run_s: 2.0     # auto-stop after this many seconds of "run"
+  telemetry_hz: 5
