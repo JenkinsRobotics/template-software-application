@@ -108,20 +108,50 @@ class JaegerApp:
 
     def run(self) -> int:
         """boot() + block on the manifest's event loop + teardown."""
-        self.boot()
-        try:
-            if self.spec.event_loop == "qt":
-                return self._run_qt()
-            if self.spec.event_loop == "none":
-                return 0   # caller drives (tests, scripts)
-            raise ValueError(
-                f"event_loop {self.spec.event_loop!r} not implemented "
-                "in format 0.1 (qt | none)"
-            )
-        finally:
-            if self.spec.event_loop != "none":
+        if self.spec.event_loop == "qt":
+            from PySide6.QtCore import QTimer
+            from PySide6.QtWidgets import QApplication
+            qt_app = QApplication.instance() or QApplication(sys.argv)
+            qt_app.setQuitOnLastWindowClosed(self.spec.shell_quits_core)
+            self._qt_app = qt_app
+            
+            splash = None
+            try:
+                from app.gui.splash import show_splash
+                splash = show_splash(qt_app)
+            except ImportError:
+                pass
+                
+            self.boot()
+            
+            main_obj = self.surfaces.start_all(
+                self.spec.surfaces, resolve_ref, self)
+            
+            if splash and main_obj and hasattr(main_obj, "show"):
+                splash.finish(main_obj)
+                
+            if main_obj is not None and hasattr(main_obj, "show"):
+                main_obj.show()
+                
+            pump = QTimer()
+            pump.timeout.connect(lambda: None)
+            pump.start(200)
+            
+            try:
+                return qt_app.exec()
+            finally:
                 self.shutdown()
-        return 0
+        else:
+            self.boot()
+            try:
+                if self.spec.event_loop == "none":
+                    return 0   # caller drives (tests, scripts)
+                raise ValueError(
+                    f"event_loop {self.spec.event_loop!r} not implemented "
+                    "in format 0.1 (qt | none)"
+                )
+            finally:
+                self.shutdown()
 
     def shutdown(self) -> None:
         """Reverse boot order. Idempotent; never raises; the

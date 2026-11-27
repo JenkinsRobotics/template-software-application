@@ -32,20 +32,28 @@ restart = "on_failure"
 config_key = "worker"
 
 [[node]]
-id = "device"
+id = "esp32"
 tier = 3
-backend = "subprocess"         # crash-isolated, restarted on failure
-module = "nodes.hardware.device_sim"
+backend = "subprocess"
+module = "nodes.hardware.esp32"
 restart = "on_failure"
-config_key = "device"
+config_key = "esp32"
+
+[[node]]
+id = "servo"
+tier = 3
+backend = "subprocess"
+module = "nodes.hardware.servo"
+restart = "on_failure"
+config_key = "servo"
 
 # ── surfaces: ONE shell process, windows are objects inside it ─────
 
 [[surface]]
 id = "main_window"
 main = true
-factory = "surfaces.main_window:make_surface"
+factory = "app.gui.main_window:make_surface"
 
 [[surface]]
 id = "tray"
-factory = "surfaces.tray:make_surface"
+factory = "app.gui.tray:make_surface"

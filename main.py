@@ -4,9 +4,9 @@
     python main.py --headless 5  boot core only, run 5 s, exit
                                  (CI / smoke; no Qt needed)
 
-The whole app is jaeger.toml + config.yaml + nodes/ + surfaces/ on top
+The whole app is jaeger.toml + config.yaml + nodes/ + app/gui/ on top
 of the chassis copy in app/. Rename "my-app" throughout, then build out
-nodes/ and surfaces/ for your project.
+nodes/ and app/gui/ for your project.
 """
 
 from __future__ import annotations
@@ -34,7 +34,7 @@ def main() -> int:
     app = JaegerApp(_HERE, registry=MESSAGES)
 
     if args.headless:
-        app.spec.event_loop = "none"   # core only — no surfaces
+        app.spec.event_loop = "none"   # core only — no gui
         app.boot()
         try:
             print("\n--- node table ---")

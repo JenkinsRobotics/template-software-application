@@ -27,25 +27,39 @@ class Reading:
 
 
 @dataclass
-class DeviceCommand:
-    cmd: str = "stop"        # run | stop | crash (crash = the demo button)
-    level: int = 0           # -100..100
-    topic: str = "/act/device"
+class Esp32Command:
+    cmd: str = "toggle_led"  # toggle_led | toggle_relay
+    topic: str = "/act/esp32"
 
 
 @dataclass
-class DeviceState:
-    level: int = 0
-    running: bool = False
-    runtime_left_s: float = 0.0
-    pid: int = 0             # surfaced so a supervised restart is visible
-    topic: str = "/sense/device"
+class Esp32State:
+    led_state: bool = False
+    relay_state: bool = False
+    pid: int = 0
+    topic: str = "/sense/esp32"
+
+
+@dataclass
+class ServoCommand:
+    cmd: str = "set_target"  # set_target | enable
+    value: float = 0.0
+    topic: str = "/act/servo"
+
+
+@dataclass
+class ServoState:
+    actual: float = 0.0
+    target: float = 0.0
+    enabled: bool = False
+    pid: int = 0
+    topic: str = "/sense/servo"
 
 
 MESSAGES = MessageRegistry()
 MESSAGES.register_all([
-    Reading, DeviceCommand, DeviceState,
+    Reading, Esp32Command, Esp32State, ServoCommand, ServoState,
     NodeHealth, LogLine,
 ])
 
-__all__ = ["MESSAGES", "Reading", "DeviceCommand", "DeviceState"]
+__all__ = ["MESSAGES", "Reading", "Esp32Command", "Esp32State", "ServoCommand", "ServoState"]
